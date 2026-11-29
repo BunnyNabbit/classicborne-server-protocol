@@ -84,7 +84,18 @@ export class Client extends TypedEmitter {
 			writeContinueAdornment = true
 		}
 	}
-	/** @todo Yet to be documented. */
+	/**Load a level to the client.
+	 *
+	 * @todo What order are blocks? It might've been XZY?
+	 *
+	 * @param {ArrayBufferLike} data - The raw block array or gzip'd data, depending on the {@link processed} flag.
+	 * @param {number} x - The X component of the level's bounds.
+	 * @param {number} y - The y component of the level's bounds.
+	 * @param {number} z - The z component of the level's bounds.
+	 * @param {boolean} [processed=false] Whether the {@link data} is already gzip'd. If false, the function will compress it. Default is `false`
+	 * @param {() => any} callback - A callback to invoke after the level has been transmitted.
+	 * @param {() => any} preFinalize - A callback to invoke before the finalize packet is sent. This may be used to send additional packets about the level's environment.
+	 */
 	async loadLevel(data, x, y, z, processed = false, callback, preFinalize) {
 		const initializeBuffer = new SmartBuffer({ size: 1 }).writeUInt8(0x02)
 		this.socket.write(initializeBuffer.toBuffer())
