@@ -35,7 +35,10 @@ export class Client extends TypedEmitter {
 	 */
 	constructor(socket, server) {
 		super()
-		/** @type {Socket | SocketImpostor} */
+		/**The client's socket. It may either be a Node.js TCP socket or a WebSocket, depending on the transport.
+		 *
+		 * @type {Socket | SocketImpostor}
+		 */
 		this.socket = socket
 		this.server = server
 		this.usingWebSocket = false
