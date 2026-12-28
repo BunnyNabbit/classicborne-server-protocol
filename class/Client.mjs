@@ -41,6 +41,7 @@ export class Client extends TypedEmitter {
 		 */
 		this.socket = socket
 		this.server = server
+		/** Whether I'm communicating through the WebSocket transport. */
 		this.usingWebSocket = false
 		this.authed = false
 		this.cpeNegotiating = false
