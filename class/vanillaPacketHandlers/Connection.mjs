@@ -51,7 +51,7 @@ export class Connection extends BasePacketHandler {
 			})
 		} else {
 			client.authed = true
-			// TODO: optional typing for extensions.
+			// TODO: nullable typing for extensions.
 			client.server.emit("clientConnected", client, {
 				username,
 				key,
