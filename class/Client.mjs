@@ -128,11 +128,12 @@ export class Client extends TypedEmitter {
 		this.socket.write(finalizeBuffer.toBuffer())
 		if (callback) callback()
 	}
-	/** @todo Yet to be documented. */
+	/** Show a {@link message|disconnect message} and destroy the client's {@link socket}. */
 	disconnect(message) {
 		const buffer = new SmartBuffer({ size: 65 }).writeUInt8(0x0e).writeBuffer(CodePage437.to(message))
 		buffer.writeString(" ".repeat(65 - buffer.writeOffset))
 		this.socket.write(buffer.toBuffer())
+		this.socket.destroy()
 	}
 	/** @todo Yet to be documented. */
 	configureSpawn(id, username, x, y, z, yaw, pitch) {
