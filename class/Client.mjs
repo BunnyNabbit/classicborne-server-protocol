@@ -30,7 +30,7 @@ import { vanillaPacketHandlers } from "./vanillaPacketHandlers/index.mjs"
 export class Client extends TypedEmitter {
 	/**Creates a Client instance
 	 *
-	 * @param {Socket | SocketImpostor} socket - The socket of the client
+	 * @param {Socket} socket - The socket of the client
 	 * @param {Server} server - The server instance
 	 */
 	constructor(socket, server) {
