@@ -162,24 +162,26 @@ export class Server extends TypedEmitter {
 	static tcpPacketHandler(client, data) {
 		const socket = client.socket
 		if (data) socket.buffer.writeBuffer(data)
+		if (socket.buffer.remaining() > this.maximumBufferSize) return socket.destroy()
 		socket.buffer.readOffset = 0
-		const receivedBufferRemaining = socket.buffer.remaining()
-		const type = socket.buffer.readUInt8()
-		const packetHandler = client.packetHandlers.get(type)
-		if (packetHandler) {
-			if (receivedBufferRemaining < packetHandler.packetSize) {
-				socket.buffer.writeOffset = receivedBufferRemaining // we are expecting the buffer to be expanded, so set the writeOffset to end of the buffer
-				if (socket.buffer.remaining() > Server.maximumBufferSize) return socket.destroy()
-				return
+		while (socket.buffer.remaining()) {
+			const receivedBufferRemaining = socket.buffer.remaining()
+			const type = socket.buffer.readUInt8()
+			const packetHandler = client.packetHandlers.get(type)
+			if (packetHandler) {
+				if (receivedBufferRemaining < packetHandler.packetSize) {
+					socket.buffer.writeOffset = receivedBufferRemaining // we are expecting the buffer to be expanded, so set the writeOffset to end of the buffer
+					return
+				}
+				if (packetHandler.onPacket(socket.buffer) == this.websocketUpgradeFlag) return
+			} else {
+				return client.disconnect(`Handler ${type} was not found.`)
 			}
-			if (packetHandler.onPacket(socket.buffer) == Server.websocketUpgradeFlag) return
-		} else {
-			return client.disconnect(`Handler ${type} was not found.`)
+			client.getChecked = true
 		}
-		client.getChecked = true
 		socket.buffer = SmartBuffer.fromBuffer(socket.buffer.readBuffer(socket.buffer.remaining()))
-		if (socket.buffer.remaining()) Server.tcpPacketHandler(client)
 	}
+	// TODO: ClassiCube is reaching 3000 bytes for zhe initial CPE payload. A large initial burst may be acceptable, but not bursts of zhis level afterwards.
 	static maximumBufferSize = 5000
 	static websocketUpgradeFlag = "upgrade"
 }
